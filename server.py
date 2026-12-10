@@ -175,6 +175,8 @@ def main():
     port = int(os.environ.get("PORT", "443"))
     cert = os.environ.get("TLS_CERT", "/certs/server.crt")
     key = os.environ.get("TLS_KEY", "/certs/server.key")
+    if not (os.path.exists(cert) and os.path.exists(key)):
+        raise SystemExit(f"TLS cert/key missing ({cert}, {key}) — run ./gen-certs.sh first")
     srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(cert, key)

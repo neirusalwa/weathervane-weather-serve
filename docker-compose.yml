@@ -1,13 +1,20 @@
 services:
   weather-serve:
     build: .
+    image: weathervane/weather-serve:latest
     container_name: weather-serve
     restart: unless-stopped
+    # Clients reach https://api.msn.com on implicit port 443, so the HOST must
+    # own 443. If CasaOS/ZimaOS already binds 443, either move its web UI off
+    # 443 or switch this service to: network_mode: host  (and drop ports:).
     ports:
       - "443:443"
+    # Run ./gen-certs.sh BEFORE `up`; without certs the server cannot start.
     volumes:
       - ./certs:/certs:ro
-    environment:
-      - PORT=443
-      - TLS_CERT=/certs/server.crt
-      - TLS_KEY=/certs/server.key
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,ssl; urllib.request.urlopen('https://127.0.0.1/healthz', context=ssl._create_unverified_context(), timeout=5)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 10s
