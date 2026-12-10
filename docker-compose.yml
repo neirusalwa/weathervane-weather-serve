@@ -1,0 +1,13 @@
+services:
+  weather-serve:
+    build: .
+    container_name: weather-serve
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - ./certs:/certs:ro
+    environment:
+      - PORT=443
+      - TLS_CERT=/certs/server.crt
+      - TLS_KEY=/certs/server.key
